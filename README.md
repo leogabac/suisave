@@ -2,7 +2,7 @@
 
 ![Repository](https://img.shields.io/badge/repo-suisave-blue?logo=github) ![Development Status](https://img.shields.io/badge/status-alpha-green?logo=github)
 
-![PyPI - Version](https://img.shields.io/pypi/v/suisave) ![AUR Version](https://img.shields.io/aur/version/suisave)
+![PyPI - Version](https://img.shields.io/pypi/v/suisave)
 
 ![logo](./assets/suisave-logo.svg)
 
@@ -27,68 +27,54 @@ Then suisave is for you. Additionally, suisave is simple enough that even my mom
 > The name _suisave_.
 > I am obsessed with VTubers, and put references everywhere I can. This is a reference to my kamioshi [Hoshimachi Suisei](https://www.youtube.com/channel/UC5CwaMl1eIgY8h02uZw7u8A).
 
-## Support and Requirements
+## Requirements
 
-**Supported Operating Systems**
-
-* Linux (any with pip)
-* Arch Linux based (through the AUR, no virus included, I promise)
-* NO MacOS
-* NO Windows
-
-> [!NOTE]
-> The library contains one specific subprocess call to `lsblk` in interactive mode that will break in MacOS. There are future plans to support it though.
->
-> No Windows support, and no current plans to do so.
-
-**Requirements**
- 
-* Python >= 3.11
-* rsync
+SuiSave runs on Linux with Python 3.11 or newer and `rsync`. Interactive drive discovery uses `lsblk`. Remote sync also requires an SSH client.
 
 ## Quick start
 
-Get up and runninbg in under 5 minutes.
+Choose **one** tool manager, [rpy](https://github.com/reiko-studio/rpy) or [uv](https://docs.astral.sh/uv/). Both install `suisave` and `suidesk` in an isolated environment.
 
-### Installation
+### Install 0.3.3 from this checkout
 
-**Arch-Based Linux Distributions (Recommended)**
+Run these commands from the repository root. The full-screen dashboard is included.
 
-Use any AUR helper like `paru` or `yay`.
+**With rpy**
+
 ```bash
-paru -S suisave
+rpy build
+rpy tool install ./dist/suisave-0.3.3-py3-none-any.whl
 ```
 
-**Any other Linux distribution: From PyPI (Recommended)**
+**With uv**
 
-Simply enter a virtual environment and run
 ```bash
-pip install suisave
-``` 
-
-For the full-screen local backup TUI, install the optional `tui` extra:
-```bash
-pip install "suisave[tui]"
+uv tool install .
 ```
 
-**Local installation from source (Bleeding edge)**
+### Install the published release
 
-In case new features are not avaiable on the PyPI build, you can directly clone and install the package into your virtual environment.
-```bash 
-git clone https://github.com/leogabac/suisave.git
-cd suisave
-pip install .
+**Check the version before backing up.** The published 0.3.1 release can delete files that exist only on the backup drive. The safer defaults and launcher fixes described here are in 0.3.3.
+
+With rpy, run `rpy tool install suisave`. With uv, run `uv tool install suisave`.
+
+### Verify the installation
+
+```bash
+suisave --version
 ```
 
-### Optional Post Install
+### Add the desktop launcher
 
-Run the following command: 
+Run this once as the person who will use the backup drive.
+
 ```bash
 suidesk
 ```
-This will create a `suisave.desktop` under `~/.local/share/applications/` for you to find with your preferred application launcher.
 
-### Minimal Coniguration file
+After setup, open **SuiSave Backup** from the application menu to start a local backup. Run `suidesk` again after reinstalling or moving the tool.
+
+### Minimal configuration file
 
 Initialize the local config file with:
 
@@ -120,6 +106,18 @@ drives = ["MYLABEL"]
 > ```
 > lsblk -o NAME,LABEL,UUID
 > ```
+
+### Everyday backups
+
+After setup, run `suisave config validate` and preview the first run with `suisave run --dry-run --no-interactive`.
+
+1. Plug in the backup drive and open it in the file manager.
+2. Open **SuiSave Backup** from the application menu.
+3. Wait for **Backup complete**. Press **Q** to close, then eject the drive in the file manager before unplugging it.
+
+If the backup fails, leave the drive connected and check the message. After your first backup, open a few files on the drive to check the copies.
+
+**Upgrading to 0.3.3** — Local backups and remote pushes now keep destination-only files by default. Check existing configs for explicit `--delete` flags or `delete = true` before running. Changed files can still overwrite older copies. SuiSave does not keep version history.
 
 ### Running
 
@@ -313,7 +311,7 @@ name = "project"
 sources = ["./"]
 remotes = ["home_server", "offsite_box"]
 mode = "push"
-delete = true
+delete = false
 ```
 
 ### Remote usage
@@ -379,6 +377,6 @@ suisave remote sync --config ./suisave.remote.toml --pull --target home_server
 * `default_mode` can be `push`, `pull`, or `most_recent`.
 * `--most-recent` compares the newest local and remote mtimes for each source pair.
 * If `--most-recent` sees effectively equal mtimes, it aborts and asks for an explicit direction.
-* `push` defaults to `--delete` unless overridden by `delete = false` or `--no-delete`.
+* Remote deletion requires `delete = true` or `--delete`. Use `--no-delete` to disable it for one run.
 * `push` can fan out to several remotes, but `pull` and `--most-recent` require a single selected remote when a job references many.
 * The remote host needs standard shell tools for `--most-recent`: `sh`, `find`, `sort`, `head`, and `stat`.

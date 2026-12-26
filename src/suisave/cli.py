@@ -4,7 +4,7 @@ from suisave.core import SuisaveError, SuisaveRunCancelled
 from suisave.struct.logger import make_logger
 
 
-VERSION = "0.3.2"
+VERSION = "0.3.3"
 
 
 def main():
@@ -58,6 +58,8 @@ def main():
         action="store_true",
         help="Preview the local rsync operations without writing changes.",
     )
+
+    run.add_argument("--desktop", action="store_true", help=argparse.SUPPRESS)
 
     remote = sub.add_parser(
         "remote",
@@ -266,9 +268,14 @@ def main():
 
     except SuisaveRunCancelled:
         exit(0)
-    except SuisaveError as e:
-        print(f"{type(e).__name__}: {e}", file=sys.stderr)
-        exit(1)
+    except (SuisaveError, OSError) as e:
+        if getattr(args, "desktop", False):
+            print(f"Backup could not finish. {e}", file=sys.stderr)
+            if sys.stdin.isatty():
+                input("Press Enter to close.")
+        else:
+            print(f"{type(e).__name__}: {e}", file=sys.stderr)
+        sys.exit(1)
     except KeyboardInterrupt:
         exit(0)
 
@@ -283,15 +290,20 @@ def desktop_entry():
 
     desktop_path = apps_dir / "suisave.desktop"
 
+    # Use the sibling command even if the desktop session lacks ~/.local/bin.
+    command = str(Path(sys.argv[0]).absolute().with_name("suisave"))
+    command = command.replace("%", "%%")
+    for char in ('\\', '"', '$', '`'):
+        command = command.replace(char, '\\' + char)
+    command = command.replace('\\', '\\\\')
     content = f"""[Desktop Entry]
-Version={VERSION}
 Type=Application
-Name=suisave
+Name=SuiSave Backup
 Comment=Simple Backups
-Exec=suisave run; exec bash
+Exec="{command}" run --desktop
 Icon=drive-harddisk
 Terminal=true
-Categories=Utility;Application;
+Categories=Utility;
 """
 
     desktop_path.write_text(content, encoding="utf-8")

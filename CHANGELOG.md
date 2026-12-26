@@ -9,6 +9,25 @@ For changelog purposes, `0.3.1` is reconstructed as commit `2c866dd`
 (`added alternate host`), which is the first commit where `pyproject.toml`
 already reports `0.3.2`.
 
+## [0.3.3] - Unreleased
+
+### Changed
+
+- Local backups and remote pushes now keep destination-only files by default.
+  To restore mirroring, explicitly add `--delete` to the local rsync flags
+  or set `delete = true` on the remote job. Preview changes with `--dry-run`.
+  Existing explicit mirror settings can still delete files.
+- The standard install includes the Textual dashboard. The old `tui` extra
+  is still accepted.
+- Run `suidesk` again after upgrading to regenerate the SuiSave Backup
+  launcher. It opens the installed command directly and keeps startup errors visible.
+
+### Fixed
+
+- Reject empty job selections, overlapping folders and destinations outside the drive.
+- Distinguish previews from completed backups and tolerate unavailable notifications.
+- Test actual rsync copies, remote deletion policy, and the dashboard in CI.
+
 ## [0.3.2] - 2026-06-22
 
 ### Added

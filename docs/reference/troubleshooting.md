@@ -12,15 +12,7 @@ If none of the requested drives for a job are mounted, the job will not run.
 
 ## `suisave run` says Textual is not installed
 
-The default `suisave run` command uses the optional Textual transfer UI.
-
-Either install the extra:
-
-```bash
-pip install "suisave[tui]"
-```
-
-Or use the non-Textual runner:
+Reinstall suisave to restore the dashboard. To run without it, use
 
 ```bash
 suisave run --no-interactive

@@ -152,10 +152,13 @@ def _local_target_for_source(source: Path) -> Path:
 
 
 def _apply_delete_override(flags: Iterable[str], delete: bool | None) -> list[str]:
-    final_flags = [flag for flag in flags if flag != "--delete"]
-    if delete is True:
-        final_flags.append("--delete")
-    return final_flags
+    # Timing variants such as --delete-after also enable deletion.
+    if delete:
+        return [flag for flag in flags if flag != "--delete"] + ["--delete"]
+    return [
+        flag for flag in flags
+        if flag != "--del" and not flag.startswith("--delete")
+    ]
 
 
 def _apply_dry_run_flag(flags: Iterable[str], dry_run: bool) -> list[str]:
@@ -350,9 +353,7 @@ def _resolve_delete(job: RemoteJob, mode: str, cli_delete: bool | None) -> bool 
         return cli_delete
     if job.delete is not None:
         return job.delete
-    if mode == "push":
-        return True
-    return None
+    return False
 
 
 def _build_push_cmd(

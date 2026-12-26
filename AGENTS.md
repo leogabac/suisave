@@ -220,7 +220,7 @@ Python dependencies of note:
 - `psutil`
 - `desktop-notifier`
 
-Optional UI dependency:
+Required UI dependency:
 
 - `textual` for the transfer TUI
 
@@ -242,7 +242,7 @@ Agents modifying this repository should follow these rules:
 - Do not reintroduce the removed local config editor TUI unless explicitly
   requested.
 - Preserve the run/transfer TUI unless the requested change clearly targets it.
-- Prefer small, traceable changes; this repository has no automated test suite.
+- Prefer small, traceable changes; run the pytest suite and real rsync transfer tests.
 - Validate behavior with targeted commands such as `python -m compileall src`
   and relevant CLI invocations when possible.
 - Be cautious with `CONFIG_PATH` changes because multiple modules rely on it

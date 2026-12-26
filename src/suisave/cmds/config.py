@@ -29,7 +29,7 @@ DEFAULT_CONFIG_TEMPLATE = """# Local suisave configuration
 # [global]
 # pc_name = "your_hostname"
 # default_target_base = "backups"
-# default_rsync_flags = ["-avh", "--delete", "--exclude=.venv/"]
+# default_rsync_flags = ["-avh", "--exclude=.venv/"]
 
 [drives]
 # [drives.main_backup]

@@ -17,9 +17,7 @@ It exists for one reason: turn repetitive backup and sync commands into a config
 
 ## Start here
 
-- Read [Installation](guide/installation.md) to install the CLI and docs extras.
-- If you want the default full-screen transfer UI for `suisave run`, install the
-  `tui` extra described there.
+- [Install SuiSave](guide/installation.md) with `rpy tool` or `uv tool`.
 - Read [Concepts](guide/concepts.md) for the mental model behind local backups and remote sync.
 - Go to [Local Backup Overview](local/overview.md) if your target is a mounted external drive.
 - Go to [Remote Sync Overview](remote/overview.md) if your target is a remote SSH host.
@@ -27,20 +25,20 @@ It exists for one reason: turn repetitive backup and sync commands into a config
 
 ## Quick examples
 
-Local backup:
+Local backup with a mounted drive:
 
 ```bash
 suisave config init
+# Edit ~/.config/suisave/comet.toml to add your drive UUID and backup jobs.
 suisave config validate
-suisave config drive detect
-suisave run --no-interactive
+suisave run --dry-run --no-interactive
 ```
 
-Remote push:
+Remote push preview:
 
 ```bash
 suisave remote sync --config ./suisave.remote.toml --list-jobs
-suisave remote sync --config ./suisave.remote.toml --push
+suisave remote sync --config ./suisave.remote.toml --push --dry-run
 ```
 
 Remote pull:
@@ -67,14 +65,8 @@ If you are new to the project, the best reading order is:
 
 ## Docs development
 
-Install the docs extras:
+From the repository root, start the local documentation server with the docs dependencies.
 
 ```bash
-pip install -e ".[docs]"
-```
-
-Run the docs locally:
-
-```bash
-mkdocs serve
+uv run --extra docs mkdocs serve
 ```

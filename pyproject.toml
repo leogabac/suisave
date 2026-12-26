@@ -1,6 +1,6 @@
 [project]
 name = "suisave"
-version = "0.3.2"
+version = "0.3.3"
 description = "A simple, declarative backup tool."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -35,7 +35,8 @@ dependencies = [
  "desktop-notifier",
  "rich",
  "tomlkit",
- "questionary"
+ "questionary",
+ "textual>=0.58"
 ]
 
 [project.optional-dependencies]
@@ -45,9 +46,7 @@ docs = [
 test = [
  "pytest>=8",
 ]
-tui = [
- "textual>=0.58",
-]
+tui = []  # Compatibility with existing installs using suisave[tui].
 
 [project.urls]
 Homepage = "https://github.com/leogabac/suisave"

@@ -54,8 +54,7 @@ The aliases exist for backwards compatibility, and because some people think in 
 
 ## Delete behavior
 
-- `push` defaults to `--delete`
-- `pull` does not force `--delete`
+- Both push and pull keep destination-only files by default, including when selected by most_recent.
 - job `delete = true` or `delete = false` can override defaults
 - CLI `--delete` and `--no-delete` override both job and mode defaults
 

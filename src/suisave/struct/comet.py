@@ -62,16 +62,16 @@ def check_sources(
     """
     bad_sources: List[str] = []
     good_sources: List[Path] = []
-    for i, s in enumerate(sources):
+    for s in sources:
         s = Path(s)
-        if not s.exists():
-            bad_sources.append(s._str)
+        if not s.is_dir():
+            bad_sources.append(str(s))
         else:
-            logger.debug(f"found source {s._str} for job {job_name}")
+            logger.debug(f"found source {s} for job {job_name}")
             good_sources.append(s)
 
     if bad_sources:
-        raise SuisaveConfigError(f"Sources {bad_sources} do not exist! Exiting")
+        raise SuisaveConfigError(f"Cannot find these source folders for {job_name}: {bad_sources}")
 
     return good_sources
 
@@ -100,14 +100,15 @@ def get_valid_drives(
     # directly exit if nothing is found
     if not todo_drives:
         raise SuisaveDriveError(
-            f"None of the required drives for job {job_name} were mounted! Exiting."
+            f"Connect and open a backup drive for {job_name} "
+            f"({', '.join(drives_in_job)}), then try again."
         )
 
     # get the drives that are supposed to use, but are not mounted
     for job_drive in drives_in_job:
         if job_drive not in todo_drives_name:
             logger.warning(
-                f"Job {job_name} requires drive {job_name} but it is not mounted. Skipping."
+                f"Job {job_name} requires drive {job_drive} but it is not mounted. Skipping."
             )
 
     return todo_drives
@@ -158,7 +159,7 @@ class Comet:
 
         self.drives = self._parse_drives(drives_data, **kwargs)
 
-        jobs_data = toml_file["jobs"]
+        jobs_data = toml_file.get("jobs", {})
         self.jobs = self._parse_jobs(jobs_data, jobs_to_run, **kwargs)
 
     def _read(self) -> Dict[str, Any]:
@@ -206,7 +207,7 @@ class Comet:
 
         rsync_flags = data.get("default_rsync_flags", None)
         if (rsync_flags is None) or (rsync_flags == "") or (not rsync_flags):
-            rsync_flags = ["-avh", "--delete"]
+            rsync_flags = ["-avh"]
         rsync_flags = ensure_local_rsync_excludes(rsync_flags)
 
         self.logger.debug("loaded global options file")
@@ -315,4 +316,6 @@ class Comet:
                         )
                     )
 
+        if not final_jobs:
+            raise SuisaveConfigError("No matching backup jobs. Check the job names in your config.")
         return final_jobs

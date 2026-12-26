@@ -3,7 +3,7 @@
 # [global]
 # pc_name = "your_hostname"
 # default_target_base = "backups"
-# default_rsync_flags = ["-a", "--delete", "--exclude=.venv/"]
+# default_rsync_flags = ["-a", "--exclude=.venv/"]
 
 # This section is for registering your drives
 # the label is actually never used, and is more a name

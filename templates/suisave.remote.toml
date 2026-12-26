@@ -48,7 +48,7 @@ name = "project"
 sources = ["./"]
 remotes = ["home_server", "offsite_box"]
 mode = "push"
-delete = true
+delete = false
 
 [[jobs.sync]]
 name = "notes"

@@ -1,91 +1,58 @@
 # Installation
 
-## Requirements
+SuiSave runs on Linux with Python 3.11 or newer and `rsync`. Interactive drive discovery uses `lsblk`. Remote sync also requires an SSH client.
 
-- Linux (sorry)
-- Python 3.11 or newer
-- `rsync`
+Choose **one** tool manager, [rpy](https://github.com/reiko-studio/rpy) or [uv](https://docs.astral.sh/uv/). Both install `suisave` and `suidesk` in an isolated environment.
 
-For interactive drive discovery, `lsblk` also needs to be available.
+## Install 0.3.3 from this checkout
 
-The runtime itself is small. Most of the real work is still done by `rsync`.
+Run these commands from the repository root. The full-screen dashboard is included.
 
-## Install from PyPI
+**With rpy**
 
 ```bash
-pip install suisave
+rpy build
+rpy tool install ./dist/suisave-0.3.3-py3-none-any.whl
 ```
 
-The base install is enough for the non-Textual CLI flow, including:
-
-- `suisave config ...`
-- `suisave remote sync ...`
-- `suisave run --no-interactive`
-
-If you want the Textual transfer dashboard used by the default `suisave run`,
-install the `tui` extra:
+**With uv**
 
 ```bash
-pip install "suisave[tui]"
+uv tool install .
 ```
 
-## Install on Arch-based distributions
+## Install the published release
 
-If you are on an Arch-based system, `suisave` is also available through the AUR (no virus included, I promise).
+**Check the version before backing up.** The published 0.3.1 release can delete files that exist only on the backup drive. The safer defaults and launcher fixes described here are in 0.3.3.
 
-With a helper such as `paru`:
+With rpy, run `rpy tool install suisave`. With uv, run `uv tool install suisave`.
+
+## Verify the installation
 
 ```bash
-paru -S suisave
+suisave --version
 ```
 
-Or with `yay`:
+If the shell cannot find `suisave`, check that `~/.local/bin` is on your `PATH` for rpy. For uv, run `uv tool update-shell`. Open a new terminal and try again.
 
-```bash
-yay -S suisave
-```
+## Add the desktop launcher
 
-## Install from source
-
-```bash
-git clone https://github.com/leogabac/suisave.git
-cd suisave
-pip install .
-```
-
-Installing from source is useful when you want the latest changes in this repository before they land in a packaged release.
-
-If you want the Textual transfer dashboard from source as well:
-
-```bash
-pip install ".[tui]"
-```
-
-## Install docs tooling
-
-If you want to work on the documentation site:
-
-```bash
-pip install -e ".[docs]"
-```
-
-Then run:
-
-```bash
-mkdocs serve
-```
-
-That starts a local documentation server, usually at `http://127.0.0.1:8000/`.
-
-## Optional desktop entry
-
-To create the launcher entry:
+Run this once as the person who will use the backup drive.
 
 ```bash
 suidesk
 ```
 
-This is only for the local-backup mode. It creates a desktop launcher that runs `suisave run`.
+After setup, open **SuiSave Backup** from the application menu to start a local backup. Run `suidesk` again after reinstalling or moving the tool.
 
-If you did not install the `tui` extra, prefer running `suisave run --no-interactive`
-from the shell instead.
+## Next steps
+
+Follow the [tutorial](tutorial.md#2-create-a-local-backup-config) to configure your drive and preview the first backup.
+
+## Docs development
+
+From the repository root, start the local documentation server with the docs dependencies.
+
+```bash
+uv run --extra docs mkdocs serve
+```

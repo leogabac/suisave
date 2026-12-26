@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from queue import Empty, Queue
+import subprocess
 import threading
 
 from rich.console import Group
@@ -139,7 +140,7 @@ def run_with_textual_ui(runner):
         from textual.widgets import Footer, Header, ProgressBar, Static
     except ImportError as exc:
         raise SuisaveError(
-            "Textual TUI requested but Textual is not installed. Install the 'tui' extra."
+            "Reinstall suisave to restore the dashboard or use suisave run --no-interactive."
         ) from exc
 
     class SuisaveTui(App):
@@ -277,6 +278,9 @@ def run_with_textual_ui(runner):
                     break
                 self.state.handle(event)
 
+            if self.error is not None and not isinstance(self.error, subprocess.CalledProcessError):
+                self.exit()
+                return
             self._refresh_widgets()
 
         def _refresh_widgets(self) -> None:
@@ -350,10 +354,11 @@ def run_with_textual_ui(runner):
                 events_widget.remove_class("failed")
                 completion.display = True
                 completion.remove_class("failed")
+                message = "Preview complete. No files copied." if self.runner.dry_run else "Backup complete."
                 completion.update(
                     Text.from_markup(
-                        "[bold bright_white]Backup run complete.[/] "
-                        "[bold bright_green]Press q to leave the TUI.[/]"
+                        f"[bold bright_white]{message}[/] "
+                        "[bold bright_green]Press Q to close.[/]"
                     )
                 )
             else:

@@ -43,7 +43,7 @@ name = "project"
 sources = ["./"]
 remotes = ["home_server", "offsite_box"]
 mode = "push"
-delete = true
+delete = false
 ```
 
 The file is meant to stay close to the project it belongs to. In practice, that usually means keeping it in the repository root or in a nearby private directory, not in the global `suisave` config path.

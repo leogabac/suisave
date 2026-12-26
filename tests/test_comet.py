@@ -66,7 +66,6 @@ flags = ["-rv"]
     assert comet.global_config.default_tg_base == Path("backups")
     assert comet.global_config.default_rsync_flags == [
         "-avh",
-        "--delete",
         LOCAL_VENV_EXCLUDE,
     ]
 
@@ -76,7 +75,7 @@ flags = ["-rv"]
     backup_job = next(job for job in comet.jobs if isinstance(job, BackupJob))
     assert backup_job.name == "docs"
     assert backup_job.tg_base == Path("backups/workstation")
-    assert backup_job.rsync_flags == ["-avh", "--delete", LOCAL_VENV_EXCLUDE]
+    assert backup_job.rsync_flags == ["-avh", LOCAL_VENV_EXCLUDE]
     assert [drive.name for drive in backup_job.drives] == ["archive"]
 
     custom_job = next(job for job in comet.jobs if isinstance(job, CustomJob))

@@ -404,6 +404,13 @@ def get_st_pairs(
         drive_dir = drive.mountpoint / job.tg_base
         for source in job.sources:
             target = drive_dir / _local_source_suffix(source)
+            resolved_target = target.resolve()
+            if not resolved_target.is_relative_to(drive.mountpoint.resolve()):
+                raise SuisaveRunError(f"Backup destination is outside {drive.name}: {target}")
+            resolved_source = source.resolve()
+            if (resolved_target.is_relative_to(resolved_source)
+                    or resolved_source.is_relative_to(resolved_target)):
+                raise SuisaveRunError(f"Source and backup folders overlap: {source} and {target}")
             if create_targets:
                 target.mkdir(parents=True, exist_ok=True)
             pairs.append((source, target))
@@ -465,4 +472,8 @@ def run_jobs(
 
         if not interactive:
             _print_summary(results)
-        notify("Backups Completed", "Check your terminal", timeout=5)
+        if not dry_run:
+            try:
+                notify("Backup complete", "Finished copying files.", timeout=5)
+            except Exception as exc:
+                logger.warning("Backup finished, but the notification failed: %s", exc)

@@ -128,8 +128,9 @@ def test_resolve_delete_and_apply_override_follow_precedence() -> None:
         ),
         "push",
         None,
-    ) is True
+    ) is False
     assert _apply_delete_override(["-azvh", "--delete"], False) == ["-azvh"]
+    assert _apply_delete_override(["-a", "--delete-after", "--delete-excluded", "--del"], False) == ["-a"]
     assert _apply_delete_override(["-azvh"], True) == ["-azvh", "--delete"]
     assert _apply_dry_run_flag(["-azvh"], True) == ["-azvh", "--dry-run"]
 

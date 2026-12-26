@@ -18,31 +18,16 @@ If you only care about one side, you can stop halfway through.
 
 ## 1. Install `suisave`
 
-From PyPI:
+Follow the [installation guide](installation.md) to install the 0.3.3 checkout with `rpy tool` or `uv tool`. This tutorial uses commands and backup defaults from that version.
 
-```bash
-pip install suisave
-```
-
-If you want the default full-screen transfer UI for `suisave run`, install:
-
-```bash
-pip install "suisave[tui]"
-```
-
-Then confirm the command exists:
+Check your installation before connecting the drive.
 
 ```bash
 suisave --version
+rsync --version
 ```
 
-You also need:
-
-- Linux
-- `rsync`
-- `lsblk` for the interactive drive helper
-
-For the remote section later, make sure normal SSH access to the target machine already works.
+For the remote section, make sure SSH access to the target machine already works.
 
 ## 2. Create a local backup config
 
@@ -98,15 +83,20 @@ suisave config drive add MYDRIVE PUT-YOUR-DRIVE-UUID-HERE
 
 ## 3. Run the local backup
 
-With the drive mounted, run one of the following:
+With the drive mounted, check the configuration and preview the files first.
 
-If you installed the `tui` extra:
+```bash
+suisave config validate
+suisave run --dry-run --no-interactive
+```
+
+If the source and destination look right, open **SuiSave Backup** or start the dashboard from a terminal.
 
 ```bash
 suisave run
 ```
 
-If you installed only the base package:
+For a terminal summary instead:
 
 ```bash
 suisave run --no-interactive

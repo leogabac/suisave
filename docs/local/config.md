@@ -39,7 +39,7 @@ Default values today:
 
 - `pc_name = "<hostname>-<machine-id-prefix>"`
 - `default_target_base = "backups"`
-- `default_rsync_flags = ["-avh", "--delete"]`
+- `default_rsync_flags = ["-avh"]` (keeps destination-only files). Adding `--delete` removes files missing from the source.
 
 ### `[drives.<label>]`
 
