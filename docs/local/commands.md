@@ -8,6 +8,8 @@ suisave run
 
 This is the normal day-to-day command. It loads the global config, resolves mounted drives, and runs every eligible job.
 
+SuiSave warns about disconnected drives and continues with all mounted destinations, including custom jobs. If no selected job has a mounted destination, the run stops with an error.
+
 If you use `suisave` mainly for personal backups, this is probably the command you will run most often.
 
 ## Run all jobs without the Textual UI

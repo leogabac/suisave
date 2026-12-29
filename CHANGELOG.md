@@ -24,6 +24,8 @@ already reports `0.3.2`.
 
 ### Fixed
 
+- Skip offline destinations without blocking other local backup or custom jobs.
+
 - Reject empty job selections, overlapping folders and destinations outside the drive.
 - Distinguish previews from completed backups and tolerate unavailable notifications.
 - Test actual rsync copies, remote deletion policy, and the dashboard in CI.

@@ -354,13 +354,15 @@ def run_with_textual_ui(runner):
                 events_widget.remove_class("failed")
                 completion.display = True
                 completion.remove_class("failed")
-                message = "Preview complete. No files copied." if self.runner.dry_run else "Backup complete."
-                completion.update(
-                    Text.from_markup(
-                        f"[bold bright_white]{message}[/] "
-                        "[bold bright_green]Press Q to close.[/]"
-                    )
-                )
+                if self.runner.offline_drives:
+                    label = "Preview" if self.runner.dry_run else "Backup"
+                    message = f"{label} partially complete. Skipped drives: " + ", ".join(self.runner.offline_drives)
+                    status = Text(message, style="bold bright_yellow")
+                else:
+                    message = "Preview complete. No files copied." if self.runner.dry_run else "Backup complete."
+                    status = Text(message, style="bold bright_white")
+                status.append(" Press Q to close.", style="bold bright_green")
+                completion.update(status)
             else:
                 events_widget.remove_class("failed")
                 completion.display = False

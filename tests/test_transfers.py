@@ -156,3 +156,43 @@ def test_unknown_job_cannot_report_success(backup):
     with pytest.raises(SuisaveConfigError, match="No matching backup jobs"):
         Comet(source.parent / "comet.toml", logger).load(["typo"])
     assert not target.exists()
+
+
+def test_offline_backup_does_not_block_custom_transfer(backup, monkeypatch, caplog):
+    from suisave.core import SuisaveDriveError
+    from suisave.cmds.run import run_jobs
+
+    _, source, target = backup
+    drive = source.parent / "second"
+    drive.mkdir()
+    config = source.parent / "comet.toml"
+    with config.open("a") as stream:
+        stream.write(f"""
+[drives.local]
+uuid = "second"
+[[jobs.custom]]
+name = "export"
+sources = ["{source}"]
+drives = ["local"]
+target_base = "exports"
+""")
+    monkeypatch.setattr("suisave.struct.comet.get_mountpoint",
+                        lambda uuid: drive if uuid == "second" else None)
+    comet = Comet(config, logger)
+    comet.load(None)
+    assert [job.name for job in comet.jobs] == ["export"]
+    assert "Skipping job photos" in caplog.text
+    assert "archive" in caplog.text
+    messages = []
+    monkeypatch.setenv("SUISAVE_CONFIG_PATH", str(config))
+    monkeypatch.setattr("suisave.cmds.run.notify",
+                        lambda title, body, timeout: messages.append((title, body)))
+    run_jobs(logger, interactive=False)
+    assert messages == [("Backup partially complete", "Skipped drives: archive")]
+    assert (drive / "exports/Family photos/café.jpg").read_bytes() == b"original"
+    assert not target.exists()
+
+    with pytest.raises(SuisaveDriveError, match="Connect and open"):
+        comet.load(["photos"])
+    comet.load(None, skip_drive_mnt_check=True)
+    assert [job.name for job in comet.jobs] == ["photos", "export"]

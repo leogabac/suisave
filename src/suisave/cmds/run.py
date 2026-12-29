@@ -46,6 +46,7 @@ class LocalBackupRunner:
         self.logger = logger
         self.jobs = jobs
         self.dry_run = dry_run
+        self.offline_drives: list[str] = []
         self.event_sink = lambda event: None
         self.cancel_event = threading.Event()
         self._process_lock = threading.Lock()
@@ -457,6 +458,7 @@ def run_jobs(
             logger.info("Local dry run enabled; rsync will preview changes without writing.")
 
         runner = LocalBackupRunner(logger, comet.jobs, dry_run=dry_run)
+        runner.offline_drives = sorted(comet.offline_drives)
         try:
             results = run_with_textual_ui(runner) if interactive else run_with_rich_ui(runner)
         except KeyboardInterrupt:
@@ -474,6 +476,9 @@ def run_jobs(
             _print_summary(results)
         if not dry_run:
             try:
-                notify("Backup complete", "Finished copying files.", timeout=5)
+                if runner.offline_drives:
+                    notify("Backup partially complete", "Skipped drives: " + ", ".join(runner.offline_drives), timeout=5)
+                else:
+                    notify("Backup complete", "Finished copying files.", timeout=5)
             except Exception as exc:
                 logger.warning("Backup finished, but the notification failed: %s", exc)

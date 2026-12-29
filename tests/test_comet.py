@@ -40,7 +40,7 @@ uuid = "uuid-offline"
 [[jobs.backup]]
 name = "docs"
 sources = ["{source_dir}"]
-drives = ["archive"]
+drives = ["archive", "offline"]
 
 [[jobs.custom]]
 name = "custom-sync"
@@ -71,6 +71,7 @@ flags = ["-rv"]
 
     assert [drive.name for drive in comet.drives] == ["archive"]
     assert len(comet.jobs) == 2
+    assert comet.offline_drives == {"offline"}
 
     backup_job = next(job for job in comet.jobs if isinstance(job, BackupJob))
     assert backup_job.name == "docs"

@@ -52,6 +52,7 @@ def test_run_jobs_uses_env_override_for_local_mode(monkeypatch, tmp_path: Path) 
         def __init__(self, path: Path, logger) -> None:
             recorded["path"] = path
             self.jobs = []
+            self.offline_drives = set()
 
         def load(self, jobs_to_run) -> None:
             recorded["jobs_to_run"] = jobs_to_run

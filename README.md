@@ -121,6 +121,8 @@ If the backup fails, leave the drive connected and check the message. After your
 
 ### Running
 
+SuiSave warns about disconnected drives and continues with all mounted destinations, including custom jobs. If no selected job has a mounted destination, the run stops with an error.
+
 Connect and mount the registered drive in the configuration file, and run
 
 ```bash
